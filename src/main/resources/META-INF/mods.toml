@@ -1,0 +1,88 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="GPL-3.0-or-later"
+
+[[mods]]
+modId="tlm_bladespell"
+version="2.6.1"
+displayName="Maid: Blade & Spell / 女仆：剑咒"
+authors="Ripple"
+logoFile="logo.png"
+description='''
+以拔刀剑为主循环的车万女仆战斗任务：追击、可切换连招表（基础三连/双刃三连/破势连段/剑技连段）、
+剑技（SA），并补齐女仆击杀的耀魂/杀敌数、耐久保护与挥刀动作同步。
+法术层：装了铁魔法（Iron's Spells 'n Spellbooks）时启用独立的「法杖 Pod」施法进程：
+女仆专属 Curios 槽（bladespell_staff）放入铁魔法法杖后，法杖悬浮在右肩后上方自动索敌施法，
+法杖属性复制到女仆、投射物起点绑定法杖尖端；没放法杖时按配置回退扫描法术书/卷轴。
+没装铁魔法时 Pod 自动切换替代类型：装了永恒枪械工坊（TaCZ）则用专属槽里的枪械作为无人机，
+按枪械原始数据射击并消耗背包弹药；两者都没装则用专属槽里的弓/弩作为无人机，
+识别力量/冲击/火矢/无限/多重射击/穿透/快速装填等原版附魔。
+Pod 被配置关闭时才退回内置的止血/战意/缚锁/剑气四插槽。咒力由挥刀与击杀积累，法术始终是辅助。
+安装「双刃重铸」且女仆主副手都是拔刀剑时，自动切换为双持：
+主手统一驱动双刀连段、各记各的魂/耐久/连段/SA，并启用双刀 VMD 刀身轨迹渲染。
+六件饰品：四件女仆专属饰品（车万女仆原生饰品栏）——魂灯护符、常世御守、剑魂勾玉、咒咏勾玉，
+分别提供免死、常驻减伤与自愈、四刀追刀光加魂、法术强度/冷却缩减与法杖 Pod 提速；
+另加两件玩家与女仆通用饰品——刃咏勾玉（按拔刀剑攻击力/精炼/杀敌/耀魂转化法强、吟唱速度、冷却缩减）
+与咒刃勾玉（按法强/吟唱速度/冷却缩减合计提升拔刀剑伤害倍率），玩家佩戴在 Curios「剑咒饰品」槽。
+'''
+
+[[dependencies.tlm_bladespell]]
+modId="forge"
+mandatory=true
+versionRange="[47.4.16,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.tlm_bladespell]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.20.1,1.20.2)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.tlm_bladespell]]
+modId="touhou_little_maid"
+mandatory=true
+versionRange="[1.5.3,1.6)"
+ordering="AFTER"
+side="BOTH"
+
+[[dependencies.tlm_bladespell]]
+modId="slashblade"
+mandatory=true
+versionRange="[1.9.65,2.0)"
+ordering="AFTER"
+side="BOTH"
+
+# 可选：法术层会优先用铁魔法的法术书；缺失时自动退回内置四法术
+# 以 3.15.4（《涟漪之篇》实际环境）编译；3.15.x 与 3.16.x API 兼容
+[[dependencies.tlm_bladespell]]
+modId="irons_spellbooks"
+mandatory=false
+versionRange="[1.20.1-3.15.0,)"
+ordering="AFTER"
+side="BOTH"
+
+# 可选：Curios 提供女仆专属法杖槽（bladespell_staff）与玩家剑咒饰品槽（bladespell_bauble）
+[[dependencies.tlm_bladespell]]
+modId="curios"
+mandatory=false
+versionRange="[5.14.1,)"
+ordering="AFTER"
+side="BOTH"
+
+# 可选：没装铁魔法但装了永恒枪械工坊（TaCZ）时，Pod 使用枪械分支
+[[dependencies.tlm_bladespell]]
+modId="tacz"
+mandatory=false
+versionRange="[1.1.8-hotfix,)"
+ordering="AFTER"
+side="BOTH"
+
+# 可选：装了之后主副手都拿拔刀剑时自动切双持（交替出刀 + 双刀 VMD 渲染）
+[[dependencies.tlm_bladespell]]
+modId="double_edged_reforged"
+mandatory=false
+versionRange="[2.3.1,)"
+ordering="AFTER"
+side="BOTH"

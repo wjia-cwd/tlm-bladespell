@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " A ",
+    "GAG",
+    " I "
+  ],
+  "key": {
+    "A": {
+      "item": "tlm_bladespell:spellsong_magatama"
+    },
+    "G": {
+      "item": "minecraft:gold_ingot"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    }
+  },
+  "result": {
+    "item": "tlm_bladespell:spellblade_magatama"
+  }
+}

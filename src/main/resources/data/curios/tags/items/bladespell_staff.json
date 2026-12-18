@@ -1,0 +1,15 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#irons_spellbooks:staff",
+      "required": false
+    },
+    "minecraft:bow",
+    "minecraft:crossbow",
+    {
+      "id": "tacz:modern_kinetic_gun",
+      "required": false
+    }
+  ]
+}

@@ -1,0 +1,107 @@
+plugins {
+    id 'eclipse'
+    id 'idea'
+    id 'net.minecraftforge.gradle' version '[6.0.24,6.2)'
+}
+
+version = mod_version
+group = mod_group_id
+
+base {
+    // 发布包名带 MC 版本，避免玩家下错版本
+    archivesName = "${mod_id}-${minecraft_version}"
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(17)
+}
+
+minecraft {
+    mappings channel: mapping_channel, version: mapping_version
+    copyIdeResources = true
+
+    runs {
+        configureEach {
+            workingDirectory project.file('run')
+            property 'forge.logging.markers', 'REGISTRIES'
+            property 'forge.logging.console.level', 'debug'
+            // 让开发环境按 SRG 重映射第三方模组的 mixin refmap，
+            // 否则 SlashBlade 这类预编译模组在 official 映射的 dev 环境里注入失败
+            property 'mixin.env.remapRefMap', 'true'
+            property 'mixin.env.refMapRemappingFile', "${projectDir}/build/createSrgToMcp/output.srg"
+            mods {
+                "${mod_id}" {
+                    source sourceSets.main
+                }
+            }
+        }
+
+        client {
+            property 'forge.enabledGameTestNamespaces', mod_id
+        }
+
+        server {
+            property 'forge.enabledGameTestNamespaces', mod_id
+            args '--nogui'
+        }
+    }
+}
+
+repositories {
+    mavenCentral()
+    maven { name = 'MinecraftForge'; url = 'https://maven.minecraftforge.net/' }
+    flatDir { dirs 'libs' }
+}
+
+dependencies {
+    minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+
+    // 本地 jar 走 flatDir，才能被 ForgeGradle 反混淆（files(...) 不会 deobf）
+    // 车万女仆 1.5.3（运行时强依赖）
+    implementation fg.deobf('touhoulittlemaid:touhoulittlemaid:1.5.3')
+    // 拔刀剑：重锋 1.9.65（运行时强依赖）
+    implementation fg.deobf('slashblade:slashblade:1.9.65')
+    // 双刃重铸：可选，编译期引用，运行期用 ModList 判断
+    compileOnly fg.deobf('double-edged-reforged:double-edged-reforged:2.3.1')
+    // 铁魔法（Iron's Spells 'n Spellbooks）：可选。法术层在它存在时改为读法术书施法，
+    // 不存在时退回内置四法术。运行期用 ModList 判断，不写进硬依赖。
+    // 对齐《涟漪之篇》实际环境使用 3.15.4（3.15.x）；3.16.4 的 jar 留在 libs/_archive-iron-3.16.4 备查。
+    compileOnly fg.deobf('irons_spellbooks:irons_spellbooks:1.20.1-3.15.4')
+    // 永恒枪械工坊（TaCZ）：可选，无铁魔法时提供枪械 Pod。只在编译期引用 API，运行期用 ModList 判断。
+    compileOnly fg.deobf('tacz:tacz:1.20.1-1.1.8-hotfix')
+    // Curios API：可选。女仆的「饰品槽」其实是 TLM 授给 maid 的 Curios 槽，
+    // 远古法典这类法术书就放在那里。没装 Curios 时门面直接跳过。
+    compileOnly fg.deobf('curios:curios-forge:5.14.1+1.20.1')
+    // Mixin：只在编译期需要注解。运行期由 Forge 自带，不打包。
+    // 我们的 mixin 全部 remap=false（目标都是模组类，方法名不混淆），所以不需要 refmap，
+    // 也就不需要 mixingradle 插件和注解处理器。
+    compileOnly 'org.spongepowered:mixin:0.8.5'
+}
+
+tasks.named('processResources', ProcessResources).configure {
+    duplicatesStrategy = DuplicatesStrategy.INCLUDE
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+jar {
+    // GPL 要求分发时附带许可证文本
+    from('LICENSE') {
+        into 'META-INF'
+    }
+    manifest {
+        attributes([
+                'Specification-Title'     : mod_id,
+                'Specification-Vendor'    : 'Ripple',
+                'Specification-Version'   : '1',
+                'Implementation-Title'    : project.name,
+                'Implementation-Version'  : project.jar.archiveVersion,
+                'Implementation-Vendor'   : 'Ripple',
+                // Forge 从 manifest 读 mixin 配置（和双刃重铸/拔刀之招同一套做法）
+                // 第二个配置是「同装兼容」mixin（改别的模组里的类），由 CompatMixinPlugin 按 modId 开关
+                'MixinConfigs'            : "${mod_id}.mixins.json,${mod_id}_compat.mixins.json"
+        ])
+    }
+}
